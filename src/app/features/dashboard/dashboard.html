@@ -1,0 +1,160 @@
+<div class="min-h-screen bg-gray-50 font-inter">
+  
+  <nav class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 flex items-center text-primary font-bold text-xl">
+            <span class="mr-2">⚖️</span> IA-Gov Suite
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <span class="text-gray-700 text-sm">
+            Olá, <strong>{{ authService.currentUser()?.firstName }}</strong>
+          </span>
+          <button (click)="logout()" class="text-sm text-red-600 hover:text-red-800 font-medium">
+            Sair
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    
+    <div class="md:flex md:items-center md:justify-between mb-8 px-4 sm:px-0">
+      <div class="flex-1 min-w-0">
+        <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+          Meus Projetos de Análise
+        </h2>
+      </div>
+      <div class="mt-4 flex md:mt-0 md:ml-4">
+        <button (click)="openCreateModal()" type="button" 
+            class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium 
+            text-white bg-primary 
+             bg-blue-900 hover:bg-blue-800 
+                         disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed transition">
+          <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Nova Análise
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading()" class="flex justify-center py-12">
+      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+    </div>
+
+    <div *ngIf="!isLoading() && projects().length === 0" class="text-center py-12 bg-white rounded-lg shadow px-6">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">Nenhum projeto ainda</h3>
+      <p class="mt-1 text-sm text-gray-500">Comece criando uma nova análise de contrato.</p>
+      <div class="mt-6">
+        <button (click)="openCreateModal()" type="button" 
+          class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary bg-blue-900 hover:bg-blue-800">
+          Criar meu primeiro projeto
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!isLoading() && projects().length > 0" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 px-4 sm:px-0">
+      
+      <div *ngFor="let project of projects()" 
+           (click)="openProject(project.id)"
+           class="bg-white overflow-hidden shadow rounded-lg cursor-pointer hover:shadow-md transition border border-gray-100 relative group">
+        
+        <div class="px-4 py-5 sm:p-6">
+          <h3 class="text-lg leading-6 font-medium text-gray-900 truncate">
+            {{ project.title }}
+          </h3>
+          <p class="mt-1 max-w-2xl text-sm text-gray-500">
+            {{ project.clientName || 'Cliente não informado' }}
+          </p>
+          
+          <div class="mt-4 flex items-center text-sm text-gray-500">
+             <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+             </svg>
+             <span *ngIf="project.document">Documento anexado</span>
+             <span *ngIf="!project.document" class="text-yellow-600 font-medium">Aguardando upload</span>
+          </div>
+          
+          <div class="mt-2 text-xs text-gray-400">
+            Atualizado em {{ project.updatedAt | date:'dd/MM/yyyy HH:mm' }}
+          </div>
+        </div>
+
+        <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button (click)="deleteProject(project.id, $event)" class="text-gray-400 hover:text-red-600 p-1 rounded-full hover:bg-red-50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                </svg>
+            </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <div *ngIf="showCreateModal()" class="relative z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    
+    <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+
+    <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+      <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+        
+        <div class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
+            
+            <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+              <div class="sm:flex sm:items-start">
+                
+                <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
+                  <svg class="h-6 w-6 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
+                </div>
+
+                <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left w-full">
+                  <h3 class="text-base font-semibold leading-6 text-gray-900" id="modal-title">Nova Análise de Risco</h3>
+                  
+                  <div class="mt-2">
+                    <p class="text-sm text-gray-500">Preencha os dados abaixo para iniciar.</p>
+                    
+                    <form [formGroup]="createForm" (ngSubmit)="onCreateSubmit()" class="mt-4 space-y-4">
+                        <div>
+                            <label for="title" class="block text-sm font-medium text-gray-700 text-left">Título do Projeto</label>
+                            <input type="text" id="title" formControlName="title" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm border p-2" placeholder="Ex: Contrato Software XPTO">
+                        </div>
+                        <div>
+                            <label for="clientName" class="block text-sm font-medium text-gray-700 text-left">Cliente (Opcional)</label>
+                            <input type="text" id="clientName" formControlName="clientName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm border p-2" placeholder="Ex: Empresa Acme">
+                        </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+              <button type="button" (click)="onCreateSubmit()" [disabled]="createForm.invalid || isCreating()" 
+                class="inline-flex w-full justify-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white shadow-sm 
+                bg-blue-900 hover:bg-blue-800  sm:ml-3 sm:w-auto disabled:opacity-50">
+                {{ isCreating() ? 'Criando...' : 'Criar Projeto' }}
+              </button>
+              <button type="button" (click)="closeCreateModal()" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto">
+                Cancelar
+              </button>
+            </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
